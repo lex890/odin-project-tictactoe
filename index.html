@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <div id="parent-container">
+    <img id="burger-menu" src="src/burger-menu.svg" alt="burger">
+    <div id="settings">
+      <div>
+        <div>Player 1</div>
+        <input type="text" name="player1" id="name" value="Player 1" disabled>
+      </div>
+      <div>
+        <div>Player 2</div>
+        <input type="text" name="player2" id="name" value="Player 2" disabled>
+      </div>
+      <div>
+        <img class="lock-icon" src="src/switch-off.svg" data-state="locked">
+        <button class="off" id="change-button">change</button>
+      </div>
+      <div>
+        <p>Reset Score</p>
+        <img class="settings-btn reset-btn" src="src/reset-game.svg">
+      </div>
+      <div>
+        <p>Play Again</p>
+        <img class="settings-btn replay-btn" src="src/play-game.svg">
+      </div>
+    </div>
+    <table id="tictactoe"></table>
+    <div id="score">
+      <p id="player1-score">0</p>
+      <hr>
+      <p id="player2-score" class="hide-marker">0</p>
+    </div>
+    <div id="pop-up" class="off">
+    </div>
+  </div>
+  <footer>Copyright ©Leks <img id="github-logo" src="src/github-mark-white.svg" alt="" srcset=""></footer>
+</body>
+</html>
