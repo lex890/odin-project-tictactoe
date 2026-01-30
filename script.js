@@ -61,13 +61,19 @@ const Domhandler = (() => {
     const p2ScoreElement = document.querySelector('#player2-score')
     updateText(p1ScoreElement, p1.getScore())
     updateText(p2ScoreElement, p2.getScore())
-    console.log('this ninja')
   }
 
-  const updatePopup = (player1, player2, winner) => {
-    const resultMsg = `${winner.getName()} wins!`
+  const updatePopup = (player1, player2, winner, result = true) => {
+    let resultMsg = ""
+    if (result) {
+      resultMsg = `${winner.getName()} wins!`;
+    } else {
+      resultMsg = `Draw Game`;
+    }
 
     let popupContainer = document.querySelector('#pop-up');
+    popupContainer.innerHTML = ''
+    
     if (popupContainer) {
       hideElement(popupContainer);
 
@@ -123,13 +129,8 @@ const Domhandler = (() => {
     hideElement(button)
     
     const inputs = document.querySelectorAll('#settings > div > input');
-    inputs.forEach(input => {
-      if (input.disabled) {
-        input.disabled = !input.disabled;
-      } else {
-        input.disabled = !input.disabled;
-      }
-    });
+    inputs.forEach(input => input.disabled = !input.disabled);
+
   }
 
   return {
@@ -187,22 +188,33 @@ const Controller = (() => {
   }
 
   const restartGame = () => {
+    if (currentPlayer === player2) Domhandler.toggleTurnDOM();
+    currentPlayer = player1;
+
     player1.resetScore();
     player2.resetScore();
-    gameOverSwitch();
+    Controller.resetGameOver();
     Domhandler.updateScoreDOM(player1, player2)
     Domhandler.clearCell();
     Gameboard.resetBoardArr();
   }
 
   const replayGame = () => {
-    Controller.gameOverSwitch();
+    if (currentPlayer === player2) Domhandler.toggleTurnDOM();
+    currentPlayer = player1;
+
+    Controller.resetGameOver();
     Domhandler.clearCell();
     Gameboard.resetBoardArr();
   }
 
-  const gameOverSwitch = () => {
-    if (gameOver) gameOver = false;
+  const isFull = () => {
+    const board = Gameboard.getBoard()
+    return board.every(cell => cell !== ""); 
+  }
+
+  const resetGameOver = () => {
+    gameOver = false;
   }
 
   const playRound = (index) => {
@@ -210,12 +222,17 @@ const Controller = (() => {
     if (!Gameboard.isCellEmpty(index)) return;
     
     Gameboard.setCell(index, currentPlayer.marker, currentPlayer);
+
     if (checkWinner()) {
+      gameOver = true;
       currentPlayer.incrementScore(); 
       Domhandler.updatePopup(player1, player2, currentPlayer)
       Domhandler.updateScoreDOM(player1, player2)
+      return;
+    }
+    if (isFull()) {
       gameOver = true;
-      console.log(currentPlayer)
+      Domhandler.updatePopup(player1, player2, currentPlayer, false);
       return;
     }
     Domhandler.toggleTurnDOM()
@@ -237,7 +254,7 @@ const Controller = (() => {
       replayGame,
       restartGame,
       renamePlayers,
-      gameOverSwitch
+      resetGameOver
   };
 })();
 
@@ -270,7 +287,6 @@ buttons.forEach(button => {
   button.addEventListener('click', (e) => {
     const pos = Number(e.target.dataset.index)
     Controller.playRound(pos)
-    console.log(Gameboard.getBoard())
   })
 });
 
@@ -312,7 +328,7 @@ settingsDom.addEventListener("click", (e) => {
     Controller.restartGame();
   }
   if (e.target.matches(".replay-btn")) {
-    Controller.replayGame()
+    Controller.replayGame();
   } 
   if (e.target.matches("#change-button")) {
     Controller.renamePlayers();
